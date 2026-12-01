@@ -224,6 +224,44 @@ table.found td{vertical-align:middle}.facts{display:flex;gap:6px;align-items:cen
 .ev.f{background:var(--card);color:var(--fg);border:1px solid var(--line)}
 .ev.sel{outline:2px solid var(--lime);outline-offset:1px}
 .calaside{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:24px}
+/* Semana: siete tarjetas (una por día) para planear el domingo. */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+@media (max-width:1180px){.week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.week{grid-template-columns:1fr}}
+.day{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:180px}
+.day.past{opacity:.62}
+.day .dh{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.day .dn{font-family:var(--display);font-size:15px;font-weight:600}
+.day .dd{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.today .dn{background:var(--lime);border-radius:99px;padding:2px 10px;margin-left:-4px}
+.wi{display:flex;gap:6px;align-items:flex-start;width:100%;border:0;text-align:left;border-radius:12px;padding:7px 9px;font-size:12.5px;line-height:1.3;background:var(--soft);color:var(--fg);min-width:0;text-decoration:none}
+.wi .tx{flex:1;min-width:0;overflow-wrap:break-word}
+.wi .wt{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;margin-right:5px}
+.wi.m{background:var(--ink);color:var(--inkfg)}.wi.m .wt{color:#CFCFC8}
+.wi.f{background:var(--card);border:1px solid var(--line)}
+.wi.g{background:#F3FBD7}
+.wi.n{background:#FFF6C9}
+.wi.done .tx{text-decoration:line-through;color:var(--muted)}
+.wi.sel{outline:2px solid var(--lime);outline-offset:1px}
+.wi .check{flex-basis:18px;width:18px;height:18px;border-radius:6px}
+.wi .who{width:20px;height:20px;font-size:9px;flex:0 0 20px}
+.day .add{margin-top:auto;border:1px dashed var(--line);background:transparent;border-radius:12px;height:34px;font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.day .add:hover{border-color:var(--ink);color:var(--fg)}
+.wsum{display:flex;gap:8px;flex-wrap:wrap}
+.modal.wide{max-width:980px}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.pgrid{grid-template-columns:1fr}}
+.pgrid .field textarea{min-height:96px;font-size:13px;line-height:1.5}
+.cheat{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:var(--muted2)}
+.cheat code{background:var(--card);border-radius:6px;padding:1px 5px;font-size:12px;color:var(--fg)}
+.pprev{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.pl{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.pl .k{font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.pl .k.reunion{background:var(--ink);color:var(--inkfg);border-color:var(--ink)}
+.pl .k.meta{background:var(--lime);border-color:var(--lime)}
+.pl .k.nota{background:#FFF3A6;border-color:#FFF3A6}
+.pl .tx{flex:1;min-width:0;overflow-wrap:anywhere}.pl .mt{color:var(--muted);font-size:12px;white-space:nowrap}
+.pl.warn .mt{color:var(--afg)}
 textarea.acta{width:100%;min-height:200px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;resize:vertical;background:var(--soft);font-size:14px;line-height:1.5;outline:0}
 textarea.acta:focus{border-color:var(--ink)}
 textarea.acta.big{min-height:260px;font-size:15px;line-height:1.6;padding:16px 18px}
@@ -1158,7 +1196,7 @@ function vTareas(){
   return h;
 }
 function kcard(t,on){
-  return '<button class="kcard'+(on?' sel':'')+'" data-a="opentask" data-id="'+t.id+'" aria-pressed="'+!!on+'"><span class="top"><span class="prod">'+esc(productName(t.product)||'General')+'</span>'+(t.priority?'<span class="prio '+esc(t.priority)+'">'+esc(t.priority)+'</span>':'')+'</span><span class="tt">'+esc(t.title)+'</span><span class="bt"><span class="'+(isOverdue(t)?'overdue':'')+'" style="display:inline-flex;gap:6px;align-items:center">'+(t.due?ic('cal',14)+esc(shortDate(t.due)):'Sin fecha')+'</span><span class="who" title="'+esc(t.who||'Sin responsable')+'">'+esc(t.who?initials(t.who):'—')+'</span></span></button>';
+  return '<button class="kcard'+(on?' sel':'')+'" data-a="opentask" data-id="'+t.id+'" aria-pressed="'+!!on+'"><span class="top"><span class="prod">'+esc(productName(t.product)||'General')+'</span>'+(t.priority?'<span class="prio '+esc(t.priority)+'">'+esc(t.priority)+'</span>':'')+'</span><span class="tt">'+esc(t.title)+'</span><span class="bt"><span class="'+(isOverdue(t)?'overdue':'')+'" style="display:inline-flex;gap:6px;align-items:center">'+(t.due?ic('cal',14)+esc(shortDate(t.due)+(t.time?' · '+t.time:'')):'Sin fecha')+'</span><span class="who" title="'+esc(t.who||'Sin responsable')+'">'+esc(t.who?initials(t.who):'—')+'</span></span></button>';
 }
 function taskDetail(t){
   var m=cfg().members;
@@ -1168,6 +1206,7 @@ function taskDetail(t){
   h+='<div class="fgrid">';
   h+='<label>Responsable<select data-c="tfield" data-f="who" data-id="'+t.id+'"><option value="">Sin asignar</option>'+m.map(function(x){return '<option'+(t.who===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>';
   h+='<label>Fecha límite<input type="date" data-c="tfield" data-f="due" data-id="'+t.id+'" value="'+esc(t.due||'')+'"></label>';
+  h+='<label>Hora<input type="time" data-c="tfield" data-f="time" data-id="'+t.id+'" value="'+esc(t.time||'')+'"></label>';
   h+='<label>Prioridad<select data-c="tfield" data-f="priority" data-id="'+t.id+'">'+['Alta','Media','Baja'].map(function(x){return '<option'+(t.priority===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></label>';
   h+='<label>Producto<select data-c="tfield" data-f="product" data-id="'+t.id+'"><option value="">General</option>'+S.products.map(function(p){return '<option value="'+p.id+'"'+(t.product===p.id?' selected':'')+'>'+esc(pLabel(p))+'</option>';}).join('')+'</select></label>';
   h+='<label>Etapa del producto<select data-c="tfield" data-f="stage" data-id="'+t.id+'"><option value="">Ninguna</option>'+STAGES.map(function(s){return '<option value="'+s[0]+'"'+(t.stage===s[0]?' selected':'')+'>'+s[1]+'</option>';}).join('')+'</select></label>';
@@ -1185,9 +1224,24 @@ function taskDetail(t){
   return h+'</aside>';
 }
 
+function weekStart(d){d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+// El domingo el calendario abre en la semana que viene: es el día de planearla.
+function defaultWeek(){var t=today();var w=weekStart(t);if(t.getDay()===0)w.setDate(w.getDate()+7);return w;}
+function weekDays(w){var out=[];for(var i=0;i<7;i++){var d=new Date(w);d.setDate(w.getDate()+i);out.push(d);}return out;}
+function weekLabel(w){var e=new Date(w);e.setDate(w.getDate()+6);return w.getMonth()===e.getMonth()?w.getDate()+' al '+e.getDate()+' de '+MESL[e.getMonth()]:w.getDate()+' de '+MES[w.getMonth()]+' al '+e.getDate()+' de '+MES[e.getMonth()];}
+function tmin(t){var m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;}
+function calHead(){
+  var mode=UI.calMode||'semana';
+  var tabs='<div class="tabs" role="tablist" aria-label="Vista"><button role="tab" aria-selected="'+(mode==='semana')+'" data-a="calmode" data-t="semana">Semana</button><button role="tab" aria-selected="'+(mode==='mes')+'" data-a="calmode" data-t="mes">Mes</button></div>';
+  var wa='<button class="btn ghost" style="height:48px" data-a="waopen">'+ic('chat',16)+'WhatsApp</button>';
+  var btns=mode==='semana'?'<button class="btn ghost" style="height:48px" data-a="newevent" data-k="reunion">'+ic('cal',16)+'Agendar reunión</button><button class="btn" data-a="planweek">'+ic('spark',18)+'Planear la semana</button>'
+    :'<button class="btn ghost" style="height:48px" data-a="newevent" data-k="fecha">'+ic('plus',16)+'Fecha importante</button><button class="btn" data-a="newevent" data-k="reunion">'+ic('cal',18)+'Agendar reunión</button>';
+  return top(mode==='semana'?'Organiza la semana cada domingo: lo que planees aquí llega a Tareas, Metas e Inicio':'Reuniones, fechas importantes y actas','Calendario',tabs+wa+btns);
+}
 function vCalendario(){
+  if((UI.calMode||'semana')==='semana')return vSemana();
   var mo=UI.calMonth||new Date(today().getFullYear(),today().getMonth(),1);UI.calMonth=mo;
-  var h=top('Reuniones, fechas importantes y actas','Calendario','<button class="btn ghost" style="height:48px" data-a="newevent" data-k="fecha">'+ic('plus',16)+'Fecha importante</button><button class="btn" data-a="newevent" data-k="reunion">'+ic('cal',18)+'Agendar reunión</button>');
+  var h=calHead();
   h+=banners();
   var first=new Date(mo.getFullYear(),mo.getMonth(),1);var off=(first.getDay()+6)%7;var start=new Date(first);start.setDate(1-off);
   var end=new Date(start);end.setDate(start.getDate()+41);
@@ -1202,32 +1256,156 @@ function vCalendario(){
     (map[k]||[]).forEach(function(o){var s=sel&&sel.ev===o.ev.id&&sel.date===o.date;h+='<button class="ev '+(o.ev.kind==='reunion'?'m':'f')+(s?' sel':'')+'" data-a="calsel" data-ev="'+o.ev.id+'" data-date="'+o.date+'" title="'+esc(o.ev.title)+'">'+esc((o.ev.time&&o.ev.kind==='reunion'?o.ev.time.replace(/^0/,'')+' ':'')+o.ev.title)+'</button>';});
     h+='</div>';}
   h+='</div></div><div class="legend"><span style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:var(--ink)"></span>Reunión</span><span style="display:flex;align-items:center;gap:6px"><span class="dot" style="background:var(--card);border:1px solid var(--line)"></span>Fecha importante</span></div></section>';
-  h+='<div class="calaside">';
-  var ev=sel&&byId('events',sel.ev);
-  if(!ev){h+='<section class="card pad24"><div class="empty">Toca una reunión o fecha del calendario para ver su detalle. Si no hay ninguna, agenda la primera.</div></section>';}
-  else{
-    var d0=parseISO(sel.date);var n=daysBetween(today(),d0);
-    h+='<section class="meeting"><div class="lbl">'+(n===0?'Hoy':n===1?'Mañana':n<0?'Pasada':'Próxima')+' · '+(ev.kind==='reunion'?'Reunión':'Fecha importante')+'</div><div><div class="ttl">'+esc(ev.title)+'</div><div class="when">'+esc(longDate(d0)+(ev.time?' · '+fmtTime(ev.time)+(ev.end?' a '+fmtTime(ev.end):''):'')+(ev.repeat&&ev.repeat!=='no'?' · se repite '+ev.repeat:''))+'</div></div>';
-    if(ev.guests&&ev.guests.length)h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex">'+ev.guests.map(function(g,i){return '<span class="who" style="border:2px solid var(--ink);margin-left:'+(i?'-8px':'0')+'" title="'+esc(g)+'">'+esc(initials(g))+'</span>';}).join('')+'</div><span style="font-size:13px;color:#CFCFC8">'+ev.guests.length+' invitados</span></div>';
-    h+='<div style="display:flex;gap:8px;flex-wrap:wrap">'+(ev.meet?'<a class="btn" href="'+esc(safeUrl(ev.meet))+'" target="_blank" rel="noopener">'+ic('video',18)+'Unirse con Meet</a>':'')+'<button class="btn ghost" style="height:44px;background:transparent;color:var(--inkfg);border-color:#444" data-a="editevent" data-id="'+ev.id+'">Editar</button></div></section>';
-    if(ev.kind==='reunion'){
-      var ag=String(ev.agenda||'').split('\n').filter(function(x){return x.trim();});
-      h+='<section class="card pad24" style="gap:12px"><div class="cardhead" style="align-items:center"><h2 style="font-size:20px">Agenda</h2><button class="iconbtn sm" data-a="editagenda" data-id="'+ev.id+'" aria-label="Editar agenda">'+ic('edit',16)+'</button></div>';
-      h+=ag.length?'<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px">'+ag.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>':'<div class="empty">Sin agenda todavía.</div>';
-      h+='</section>';
-      var la=actaFor(ev.id,sel.date);
-      h+='<section class="card pad24" style="gap:12px"><div class="cardhead" style="align-items:center"><h2 style="font-size:20px">Acta del '+d0.getDate()+' de '+MES[d0.getMonth()]+'</h2>'+(la?'<span class="chip n">'+esc(actaNum(la))+'</span>':'')+'</div>';
-      if(la){var nt=actaTasks(la.id).length;h+='<p class="sub" style="margin:0">'+esc(actaSnippet(la))+'</p><p class="sub" style="margin:0">'+nt+' tarea'+(nt===1?'':'s')+' acordada'+(nt===1?'':'s')+'</p><a class="btn dark" style="align-self:flex-start" href="#actas" data-a="actasel" data-id="'+la.id+'">'+ic('doc',16)+'Abrir el acta</a>';}
-      else h+='<p class="sub" style="margin:0">Todavía no hay acta de esta reunión. Al crearla, la agenda pasa al orden del día y los invitados quedan como asistentes.</p><button class="btn dark" style="align-self:flex-start" data-a="actanew" data-ev="'+ev.id+'" data-date="'+sel.date+'">'+ic('plus',16)+'Crear el acta</button>';
-      h+='</section>';
-    } else if(ev.notes){h+='<section class="card pad24"><div class="comment">'+esc(ev.notes)+'</div></section>';}
-    var past=S.actas.filter(function(x){return x.evento===ev.id&&x.fecha!==sel.date;}).sort(function(x,y){return String(y.fecha).localeCompare(String(x.fecha));});
-    if(past.length)h+='<section class="card pad24" style="gap:8px"><div class="mini">Actas anteriores de esta reunión</div>'+past.slice(0,6).map(function(x){return '<a class="sitem" href="#actas" data-a="actasel" data-id="'+x.id+'"><div class="st">'+esc(actaNum(x)+' · '+aDate(x.fecha))+'</div><div class="sm">'+esc(actaSnippet(x))+'</div></a>';}).join('')+'</section>';
-  }
-  h+='</div></div>';
-  h+='<p class="foot">Las reuniones se agendan aquí. La conexión con Google Calendar llega en la siguiente versión.</p>';
+  h+='<div class="calaside">'+calAside(sel,true)+'</div></div>';
+  h+='<p class="foot">Las tareas y metas con fecha se ven en la vista Semana.</p>';
   return h;
 }
+function vSemana(){
+  var w=UI.calWeek||defaultWeek();UI.calWeek=w;
+  var days=weekDays(w),end=days[6],td=iso(today());
+  var occ=occurrences(w,end);
+  var h=calHead();h+=banners();
+  var nT=0,nM=0,nG=0;
+  var cols=days.map(function(d){var k=iso(d);
+    var items=[];
+    occ.filter(function(o){return o.date===k;}).forEach(function(o){nM+=o.ev.kind==='reunion'?1:0;var s=UI.calSel&&UI.calSel.ev===o.ev.id&&UI.calSel.date===k;
+      items.push({t:tmin(o.ev.time),h:'<button class="wi '+(o.ev.kind==='reunion'?'m':'f')+(s?' sel':'')+'" data-a="calsel" data-ev="'+o.ev.id+'" data-date="'+k+'">'+'<span class="tx">'+(o.ev.time?'<span class="wt">'+esc(o.ev.time)+'</span>':'')+esc(o.ev.title)+'</span></button>'});});
+    S.tasks.filter(function(t){return t.due===k&&t.status!=='Descartada';}).forEach(function(t){var done=t.status==='Hecha';if(!done)nT++;
+      items.push({t:tmin(t.time)==null?2000:tmin(t.time),h:'<div class="wi'+(done?' done':'')+'"><button class="check'+(done?' on':'')+'" data-a="toggletask" data-id="'+t.id+'" aria-label="'+(done?'Reabrir':'Marcar hecha')+': '+esc(t.title)+'">'+(done?ic('tick',12):'')+'</button>'+'<a class="tx" style="color:inherit;text-decoration:none" href="#tareas" data-a="opentask" data-id="'+t.id+'">'+(t.time?'<span class="wt">'+esc(t.time)+'</span>':'')+esc(t.title)+(t.product?' <span style="color:var(--muted)">· '+esc(productName(t.product))+'</span>':'')+'</a>'+(t.who?'<span class="who" title="'+esc(t.who)+'">'+esc(initials(t.who))+'</span>':'')+'</div>'});});
+    S.goals.filter(function(g){return g.fin===k&&!g.completada;}).forEach(function(g){nG++;items.push({t:2500,h:'<button class="wi g" data-a="editgoal" data-id="'+g.id+'"><span class="tx"><span class="wt">Meta</span>'+esc(g.titulo)+'</span></button>'});});
+    S.notes.filter(function(n){return n.date===k;}).forEach(function(n){items.push({t:-1,h:'<button class="wi n" data-a="opennote" data-id="'+n.id+'"><span class="tx">'+esc(String(n.text||'').slice(0,120))+'</span></button>'});});
+    items.sort(function(a,b){return (a.t==null?-1:a.t)-(b.t==null?-1:b.t);});
+    var cls='day'+(k===td?' today':'')+(k<td?' past':'');
+    return '<section class="'+cls+'" aria-label="'+esc(longDate(d))+'"><div class="dh"><span class="dn">'+cap(DIAL[d.getDay()].slice(0,3))+'</span><span class="dd">'+d.getDate()+' '+MES[d.getMonth()]+'</span></div>'+items.map(function(x){return x.h;}).join('')+'<button class="add" data-a="planday" data-date="'+k+'">'+ic('plus',14)+'Organizar el día</button></section>';});
+  h+='<section class="card pad24" style="gap:16px"><div class="cardhead" style="align-items:center"><div><h2>Semana del '+esc(weekLabel(w))+'</h2><div class="wsum" style="margin-top:8px"><span class="chip n">'+nT+' tarea'+(nT===1?'':'s')+' abierta'+(nT===1?'':'s')+'</span><span class="chip n">'+nM+' reunion'+(nM===1?'':'es')+'</span><span class="chip n">'+nG+' meta'+(nG===1?'':'s')+' que cierra'+(nG===1?'':'n')+'</span></div></div><div style="display:flex;gap:8px"><button class="iconbtn sm" data-a="weeknav" data-d="-1" aria-label="Semana anterior">'+ic('left',16)+'</button><button class="btn ghost" data-a="weeknav" data-d="0">Esta semana</button><button class="iconbtn sm" data-a="weeknav" data-d="1" aria-label="Semana siguiente">'+ic('right',16)+'</button></div></div>';
+  h+='<div class="week">'+cols.join('')+'</div></section>';
+  var sel=UI.calSel&&byId('events',UI.calSel.ev)?UI.calSel:null;
+  if(sel)h+='<div class="row"><div class="calaside" style="flex:1 1 100%;flex-direction:row;flex-wrap:wrap">'+calAside(sel,false)+'</div></div>';
+  h+='<p class="foot">Toca una reunión para ver su agenda y su acta. Los recordatorios llegan por WhatsApp a quien tenga su número guardado (botón WhatsApp de arriba).</p>';
+  return h;
+}
+function calAside(sel,full){
+  var h='';var ev=sel&&byId('events',sel.ev);
+  if(!ev){return full?'<section class="card pad24"><div class="empty">Toca una reunión o fecha del calendario para ver su detalle. Si no hay ninguna, agenda la primera.</div></section>':'';}
+  var sty=full?'':' style="flex:1 1 320px"';
+  var d0=parseISO(sel.date);var n=daysBetween(today(),d0);
+  h+='<section class="meeting"'+sty+'><div class="lbl">'+(n===0?'Hoy':n===1?'Mañana':n<0?'Pasada':'Próxima')+' · '+(ev.kind==='reunion'?'Reunión':'Fecha importante')+'</div><div><div class="ttl">'+esc(ev.title)+'</div><div class="when">'+esc(longDate(d0)+(ev.time?' · '+fmtTime(ev.time)+(ev.end?' a '+fmtTime(ev.end):''):'')+(ev.repeat&&ev.repeat!=='no'?' · se repite '+ev.repeat:''))+'</div></div>';
+  if(ev.guests&&ev.guests.length)h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="display:flex">'+ev.guests.map(function(g,i){return '<span class="who" style="border:2px solid var(--ink);margin-left:'+(i?'-8px':'0')+'" title="'+esc(g)+'">'+esc(initials(g))+'</span>';}).join('')+'</div><span style="font-size:13px;color:#CFCFC8">'+ev.guests.length+' invitados</span></div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap">'+(ev.meet?'<a class="btn" href="'+esc(safeUrl(ev.meet))+'" target="_blank" rel="noopener">'+ic('video',18)+'Unirse con Meet</a>':'')+'<button class="btn ghost" style="height:44px;background:transparent;color:var(--inkfg);border-color:#444" data-a="editevent" data-id="'+ev.id+'">Editar</button>'+(full?'':'<button class="btn ghost" style="height:44px;background:transparent;color:var(--inkfg);border-color:#444" data-a="calunsel">Cerrar</button>')+'</div></section>';
+  if(ev.kind==='reunion'){
+    var ag=String(ev.agenda||'').split('\n').filter(function(x){return x.trim();});
+    h+='<section class="card pad24"'+sty+'><div class="cardhead" style="align-items:center"><h2 style="font-size:20px">Agenda</h2><button class="iconbtn sm" data-a="editagenda" data-id="'+ev.id+'" aria-label="Editar agenda">'+ic('edit',16)+'</button></div>';
+    h+=ag.length?'<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px">'+ag.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>':'<div class="empty">Sin agenda todavía.</div>';
+    h+='</section>';
+    var la=actaFor(ev.id,sel.date);
+    h+='<section class="card pad24"'+sty+'><div class="cardhead" style="align-items:center"><h2 style="font-size:20px">Acta del '+d0.getDate()+' de '+MES[d0.getMonth()]+'</h2>'+(la?'<span class="chip n">'+esc(actaNum(la))+'</span>':'')+'</div>';
+    if(la){var nt=actaTasks(la.id).length;h+='<p class="sub" style="margin:0">'+esc(actaSnippet(la))+'</p><p class="sub" style="margin:0">'+nt+' tarea'+(nt===1?'':'s')+' acordada'+(nt===1?'':'s')+'</p><a class="btn dark" style="align-self:flex-start" href="#actas" data-a="actasel" data-id="'+la.id+'">'+ic('doc',16)+'Abrir el acta</a>';}
+    else h+='<p class="sub" style="margin:0">Todavía no hay acta de esta reunión. Al crearla, la agenda pasa al orden del día y los invitados quedan como asistentes.</p><button class="btn dark" style="align-self:flex-start" data-a="actanew" data-ev="'+ev.id+'" data-date="'+sel.date+'">'+ic('plus',16)+'Crear el acta</button>';
+    h+='</section>';
+  } else if(ev.notes){h+='<section class="card pad24"'+sty+'><div class="comment">'+esc(ev.notes)+'</div></section>';}
+  if(full){var past=S.actas.filter(function(x){return x.evento===ev.id&&x.fecha!==sel.date;}).sort(function(x,y){return String(y.fecha).localeCompare(String(x.fecha));});
+    if(past.length)h+='<section class="card pad24" style="gap:8px"><div class="mini">Actas anteriores de esta reunión</div>'+past.slice(0,6).map(function(x){return '<a class="sitem" href="#actas" data-a="actasel" data-id="'+x.id+'"><div class="st">'+esc(actaNum(x)+' · '+aDate(x.fecha))+'</div><div class="sm">'+esc(actaSnippet(x))+'</div></a>';}).join('')+'</section>';}
+  return h;
+}
+
+/* ---------- planear: cada línea se reparte en su sección ---------- */
+// "9:00 Grabar videos @Anyelita #pilates !"  → tarea con hora, responsable, producto y prioridad alta
+// "reunión 10:00-11:00 Revisión de campañas @todos" · "meta: 50 ventas" · "nota: ..." · "fecha: Lanzamiento"
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+function findMember(tok){var k=norm(tok);if(!k)return null;var ms=cfg().members;return ms.find(function(m){return norm(m)===k;})||ms.find(function(m){return norm(m).split(/\s+/)[0]===k;})||ms.find(function(m){return norm(m).indexOf(k)===0;})||null;}
+function findProd(tok){var k=norm(tok.replace(/[_-]+/g,' '));if(!k)return null;var ps=S.products.slice().sort(function(a,b){return ((a.status||'activo')==='activo'?0:1)-((b.status||'activo')==='activo'?0:1);});
+  return ps.find(function(p){return norm(pLabel(p))===k;})||ps.find(function(p){return norm(pLabel(p)).indexOf(k)>=0;})||null;}
+function hhmm(h,m,ap){h=+h;m=+(m||0);if(ap){ap=ap.charAt(0).toLowerCase();if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;}if(h>23||m>59)return '';return pad(h)+':'+pad(m);}
+function parsePlanLine(line,date){
+  var s=String(line||'').replace(/^\s*(?:[-•*]|\d+[.)]|\[ ?x? ?\])\s*/i,'').trim();if(!s)return null;
+  var kind='tarea',m;
+  if((m=/^(reuni[oó]n|reu)\s*:?\s+/i.exec(s))){kind='reunion';s=s.slice(m[0].length);}
+  else if((m=/^meta\s*:\s*/i.exec(s))){kind='meta';s=s.slice(m[0].length);}
+  else if((m=/^(nota|post-?it)\s*:\s*/i.exec(s))){kind='nota';s=s.slice(m[0].length);}
+  else if((m=/^fecha\s*:\s*/i.exec(s))){kind='fecha';s=s.slice(m[0].length);}
+  var it={kind:kind,date:date,time:'',end:'',who:[],product:'',priority:'Media',warn:[]};
+  var AP='\\s*(a\\.?\\s?m\\.?|p\\.?\\s?m\\.?|am|pm)';
+  var tre=new RegExp('^(?:a las\\s+)?(\\d{1,2})(?::(\\d{2}))?(?:'+AP+')?(?:\\s*(?:-|–|a)\\s*(\\d{1,2})(?::(\\d{2}))?(?:'+AP+')?)?\\s+','i');
+  if((m=tre.exec(s))&&(m[2]||m[3])){it.time=hhmm(m[1],m[2],m[3]);if(m[4])it.end=hhmm(m[4],m[5],m[6]||m[3]);s=s.slice(m[0].length);}
+  s=s.replace(/(^|\s)@([^\s@#!]+)/g,function(_,sp,tok){var k=norm(tok);if(k==='todos'||k==='equipo'){it.all=true;return sp;}var mm=findMember(tok);if(mm){if(it.who.indexOf(mm)<0)it.who.push(mm);}else it.warn.push('no encuentro a @'+tok);return sp;});
+  s=s.replace(/(^|\s)#([^\s@#!]+)/g,function(_,sp,tok){var p=findProd(tok);if(p)it.product=p.id;else it.warn.push('no encuentro el producto #'+tok);return sp;});
+  s=s.replace(/(^|\s)!(alta)?(?=\s|$)/gi,function(_,sp){it.priority='Alta';return sp;});
+  it.title=s.replace(/\s{2,}/g,' ').trim();
+  if(!it.title)return null;
+  return it;
+}
+var KLABEL={tarea:'Tarea',reunion:'Reunión',meta:'Meta',nota:'Post-it',fecha:'Fecha'};
+var KDEST={tarea:'Tareas',reunion:'Calendario',meta:'Metas',nota:'Inicio',fecha:'Calendario'};
+function planItems(form){
+  var out=[];
+  form.querySelectorAll('textarea[data-date]').forEach(function(ta){var dt=ta.dataset.date,k=ta.dataset.kind;
+    ta.value.split('\n').forEach(function(l){var it=parsePlanLine(k&&!/^\s*(reuni|meta|nota|post|fecha)/i.test(l)?k+': '+l:l,dt);if(it){if(ta.dataset.fin)it.fin=ta.dataset.fin;out.push(it);}});});
+  return out;
+}
+function planPreview(){
+  var f=document.querySelector('.modal');var box=document.getElementById('planprev');if(!f||!box)return;
+  var items=planItems(f);
+  if(!items.length){box.innerHTML='<div class="empty">Escribe una línea por cosa. Aquí verás a qué sección va cada una antes de guardar.</div>';return;}
+  var c={};items.forEach(function(i){c[i.kind]=(c[i.kind]||0)+1;});
+  var sum=Object.keys(c).map(function(k){return c[k]+' '+(KLABEL[k].toLowerCase())+(c[k]===1?'':(k==='reunion'?'es':'s'))+' → '+KDEST[k];}).join(' · ');
+  box.innerHTML='<div class="mini">Se va a crear: '+esc(sum)+'</div>'+items.map(function(i){var d=parseISO(i.date);
+    var who=i.kind==='reunion'||i.kind==='fecha'?(i.who.length&&!i.all?i.who.join(', '):'Todo el equipo'):(i.who[0]||(i.kind==='meta'?'Equipo':UI.me||'Sin asignar'));
+    var meta=[DIAL[d.getDay()].slice(0,3)+' '+d.getDate(),i.time?(i.time+(i.end?'-'+i.end:'')):'',who,i.product?productName(i.product):'',i.priority==='Alta'?'Alta':''].filter(Boolean).join(' · ');
+    if(i.fin&&i.fin!==i.date)meta=meta.replace(/^[^·]+/,'Toda la semana ');
+    return '<div class="pl'+(i.warn.length?' warn':'')+'"><span class="k '+i.kind+'">'+KLABEL[i.kind]+'</span><span class="tx">'+esc(i.title)+'</span><span class="mt">'+esc(i.warn.length?i.warn.join(', '):meta)+'</span></div>';}).join('');
+}
+function addMin(t,n){var m=tmin(t);if(m==null)return '';m=Math.min(m+n,23*60+59);return pad(Math.floor(m/60))+':'+pad(m%60);}
+function applyPlan(items,tag){
+  var ms=cfg().members,jobs=[];
+  items.forEach(function(i){var base={plan:tag};
+    if(i.kind==='tarea')jobs.push(store.add('tasks',Object.assign(base,{title:i.title,who:i.who[0]||UI.me||'',priority:i.priority,due:i.date,time:i.time,product:i.product,stage:'',goal:'',notes:'',status:'Pendiente',comments:[],links:[]})));
+    else if(i.kind==='reunion'){var t=i.time||'09:00';jobs.push(store.add('events',Object.assign(base,{kind:'reunion',title:i.title,date:i.date,time:t,end:i.end||addMin(t,45),repeat:'no',meet:'',guests:i.who.length&&!i.all?i.who:ms,agenda:'',actas:{}})));}
+    else if(i.kind==='fecha')jobs.push(store.add('events',Object.assign(base,{kind:'fecha',title:i.title,date:i.date,time:i.time,notes:'',guests:i.who})));
+    else if(i.kind==='meta')jobs.push(store.add('goals',Object.assign(base,{titulo:i.title,periodo:'semanal',inicio:i.date,fin:i.fin||i.date,tipo:'tareas',objetivo:0,logrado:0,diaria:false,responsables:[i.who[0]||'equipo'],descripcion:''})));
+    else if(i.kind==='nota')jobs.push(store.add('notes',Object.assign(base,{text:i.title,who:i.who[0]||UI.me||'',date:i.date})));
+  });
+  return Promise.all(jobs);
+}
+var CHEAT='<div class="cheat">Una línea por cosa. Sin prefijo es una <b>tarea</b>. Empieza con <code>reunión</code>, <code>meta:</code>, <code>nota:</code> o <code>fecha:</code> para mandarla a otra sección. Agrega <code>9:00</code> o <code>10:00-11:00</code> para la hora, <code>@Nombre</code> para el responsable (<code>@todos</code> en reuniones), <code>#producto</code> y <code>!</code> si es prioridad alta.<br>Ej.: <code>9:00 Grabar 3 videos @Anyelita #pilates !</code></div>';
+function planForm(dates,opts){
+  opts=opts||{};
+  var h='<h2>'+esc(opts.title)+'</h2>'+CHEAT;
+  if(opts.week){var w=dates[0],e=dates[6];
+    h+='<div class="pgrid">'+field({name:'metas',label:'Metas de la semana',type:'textarea',hint:'una por línea, van a Metas',value:''}).replace('<textarea','<textarea data-date="'+iso(w)+'" data-fin="'+iso(e)+'" data-kind="meta"')
+      +field({name:'foco',label:'Foco de la semana',type:'textarea',hint:'queda como post-it en Inicio',value:''}).replace('<textarea','<textarea data-date="'+iso(w)+'" data-kind="nota"')+'</div>';}
+  h+='<div'+(dates.length>1?' class="pgrid"':'')+'>'+dates.map(function(d){var k=iso(d);var n=S.tasks.filter(function(t){return t.due===k&&t.status!=='Descartada';}).length+occurrences(d,d).length;
+    return field({name:'d'+k,label:longDate(d),type:'textarea',hint:n?'ya hay '+n:'',value:''}).replace('<textarea','<textarea data-date="'+k+'" class="planin" placeholder="9:00 …"');}).join('')+'</div>';
+  h+='<div class="pprev" id="planprev" aria-live="polite"></div>';
+  h+='<div class="mrow"><span class="spacer"></span><button type="button" class="btn ghost" data-a="mclose">Cancelar</button><button type="submit" class="btn dark">Repartir en el Scriptorium</button></div>';
+  openModal(h,function(){var f=document.querySelector('.modal');var items=planItems(f);if(!items.length){toast('Escribe al menos una línea.');return false;}
+    var bad=items.filter(function(i){return i.warn.length;});if(bad.length&&!confirmTwice('planwarn')){toast('Hay nombres o productos que no reconozco. Toca de nuevo para guardar igual.');return false;}
+    applyPlan(items,iso(weekStart(dates[0]))).then(function(){var c={};items.forEach(function(i){c[KDEST[i.kind]]=(c[KDEST[i.kind]]||0)+1;});toast('Listo: '+Object.keys(c).map(function(k){return c[k]+' en '+k;}).join(', '));});
+    return true;});
+  var m=document.querySelector('.modal');if(m&&opts.week)m.classList.add('wide');
+  planPreview();
+}
+function planWeek(){var w=UI.calWeek||defaultWeek();planForm(weekDays(w),{week:true,title:'Planear la semana del '+weekLabel(w)});}
+function planDay(k){var d=parseISO(k);planForm([d],{title:'Organizar el '+longDate(d)});}
+
+/* ---------- avisos por WhatsApp ---------- */
+function waForm(){
+  openModal('<h2>Avisos por WhatsApp</h2><div class="empty">Cargando…</div>',null);
+  api('/api/whatsapp').then(function(r){
+    var h='<h2>Avisos por WhatsApp</h2>';
+    if(!r.ready)h+='<div class="banner info"><span>Todavía falta conectar el número de WhatsApp que envía los avisos (lo hace un admin en Cloudflare). Puedes dejar tu número guardado desde ya.</span></div>';
+    else if(!r.template)h+='<div class="banner info"><span>Falta la plantilla aprobada por Meta: por ahora solo llegan avisos a quien le haya escrito al número en las últimas 24 horas.</span></div>';
+    h+=field({name:'phone',label:'Mi número de WhatsApp',type:'tel',value:r.me.phone,placeholder:'+57 300 123 4567',hint:'con el indicativo del país'});
+    h+='<div class="field">Qué quiero recibir'+[['digest','Resumen de mi día a las '+fmtTime(r.team.digestAt)],['before','Aviso antes de mis reuniones y tareas con hora ('+r.team.beforeMin+' min antes, o lo que diga cada una)'],['sunday','Domingo a las '+fmtTime(r.team.sundayAt)+': recordatorio de planear la semana']].map(function(o){return '<label class="field chk"><input type="checkbox" name="avisos" value="'+o[0]+'"'+(r.me[o[0]]?' checked':'')+'>'+esc(o[1])+'</label>';}).join('')+'</div>';
+    if(r.admin){h+='<div class="mini">Horarios del equipo (solo admin)</div><div class="frow">'+field({name:'digestAt',label:'Resumen diario',type:'time',value:r.team.digestAt})+field({name:'sundayAt',label:'Domingo',type:'time',value:r.team.sundayAt})+'</div>'+field({name:'beforeMin',label:'Minutos antes, por defecto',type:'number',value:r.team.beforeMin});
+      if(r.people)h+='<p class="sub" style="margin:0">Con número: '+esc(r.people.filter(function(p){return p.phone;}).map(function(p){return p.name;}).join(', ')||'nadie todavía')+'. Sin número: '+esc(r.people.filter(function(p){return !p.phone;}).map(function(p){return p.name;}).join(', ')||'nadie')+'.</p>';}
+    h+='<div class="mrow">'+(r.ready&&r.me.phone?'<button type="button" class="btn ghost" data-a="watest">Enviarme una prueba</button>':'')+'<span class="spacer"></span><button type="button" class="btn ghost" data-a="mclose">Cerrar</button><button type="submit" class="btn dark">Guardar</button></div>';
+    openModal(h,function(v){var av=v.avisos||[];var body={phone:v.phone||'',digest:av.indexOf('digest')>=0,before:av.indexOf('before')>=0,sunday:av.indexOf('sunday')>=0};
+      if(r.admin)body.team={digestAt:v.digestAt,sundayAt:v.sundayAt,beforeMin:Number(v.beforeMin)};
+      api('/api/whatsapp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(){toast('Avisos guardados');closeModal();}).catch(function(e){toast(e.message);});
+      return false;});
+  }).catch(function(e){closeModal();toast('No se pudo abrir: '+e.message);});
+}
+var AVISOS=[['','Con el aviso del equipo'],['10','10 min antes'],['60','1 hora antes'],['1440','1 día antes'],['no','Sin aviso por WhatsApp']];
 
 var AGENTS=[
   {id:'desarrollador',name:'Desarrollador de productos',does:'Oferta, ángulos, copys, guiones y script de WhatsApp',
@@ -1346,6 +1524,8 @@ function taskForm(t,preset){
     {name:'who',label:'Responsable',type:'select',value:t.who||(isNew?UI.me:''),options:[['','Sin asignar']].concat(m)},
     {name:'priority',label:'Prioridad',type:'select',value:t.priority||'Media',options:['Alta','Media','Baja']},
     {name:'due',label:'Fecha límite',type:'date',value:t.due||''},
+    {name:'time',label:'Hora',type:'time',value:t.time||'',hint:'opcional: con hora llega aviso por WhatsApp'},
+    {name:'aviso',label:'Aviso por WhatsApp',type:'select',value:t.aviso||'',options:AVISOS},
     {name:'product',label:'Producto',type:'select',value:t.product||(preset&&preset.product)||'',options:[['','General']].concat(S.products.map(function(p){return [p.id,pLabel(p)];}))},
     {name:'stage',label:'Etapa del producto que completa',type:'select',value:t.stage||'',options:[['','Ninguna']].concat(STAGES)},
     {name:'goal',label:'Meta',type:'select',value:t.goal||(preset&&preset.goal)||'',options:goalOptions(t.goal),hint:'cuenta para el avance de la meta'},
@@ -1403,6 +1583,7 @@ function eventForm(e,kind){
   if(kind==='reunion')fields=fields.concat([{name:'time',label:'Hora de inicio',type:'time',value:e.time||'09:00'},{name:'end',label:'Hora de fin',type:'time',value:e.end||'09:45'},
     {name:'repeat',label:'Se repite',type:'select',value:e.repeat||'no',options:[['no','No se repite'],['semanal','Cada semana'],['mensual','Cada mes, el mismo día']]},
     {name:'meet',label:'Enlace de Meet',type:'url',value:e.meet,placeholder:'https://meet.google.com/…'},
+    {name:'aviso',label:'Aviso por WhatsApp a los invitados',type:'select',value:e.aviso||'',options:AVISOS},
     {name:'guests',label:'Invitados',type:'checks',value:e.guests||m,options:m.map(function(x){return [x,x];})},
     {name:'agenda',label:'Agenda',type:'textarea',value:e.agenda,hint:'un punto por línea',rows:4}]);
   else fields.push({name:'notes',label:'Nota',type:'textarea',value:e.notes,rows:3});
@@ -1517,7 +1698,14 @@ document.addEventListener('click',function(ev){
     case 'newevent':eventForm(null,el.dataset.k);return;
     case 'editevent':eventForm(byId('events',id));return;
     case 'editagenda':var e1=byId('events',id);form({title:'Agenda',fields:[{name:'agenda',label:'Puntos de la agenda',type:'textarea',hint:'uno por línea',rows:5,value:e1.agenda}],onSubmit:function(v){store.update('events',id,{agenda:v.agenda});return true;}});return;
-    case 'calsel':UI.calSel={ev:el.dataset.ev,date:el.dataset.date};var dd=parseISO(el.dataset.date);UI.calMonth=new Date(dd.getFullYear(),dd.getMonth(),1);if(UI.view==='calendario')render();return;
+    case 'calsel':UI.calSel={ev:el.dataset.ev,date:el.dataset.date};var dd=parseISO(el.dataset.date);UI.calMonth=new Date(dd.getFullYear(),dd.getMonth(),1);UI.calWeek=weekStart(dd);if(UI.view==='calendario')render();return;
+    case 'calmode':UI.calMode=el.dataset.t;render();return;
+    case 'weeknav':var wd=+el.dataset.d;if(wd===0)UI.calWeek=weekStart(today());else{var nw=new Date(UI.calWeek||defaultWeek());nw.setDate(nw.getDate()+7*wd);UI.calWeek=nw;}render();return;
+    case 'planweek':planWeek();return;
+    case 'planday':planDay(el.dataset.date);return;
+    case 'calunsel':UI.calSel=null;render();return;
+    case 'waopen':waForm();return;
+    case 'watest':el.disabled=true;api('/api/whatsapp/test',{method:'POST'}).then(function(){toast('Mensaje de prueba enviado. Revisa tu WhatsApp.');}).catch(function(e){toast(e.message);}).then(function(){el.disabled=false;});return;
     case 'calnav':var d=+el.dataset.d;var mo=UI.calMonth||new Date();UI.calMonth=d===0?new Date(today().getFullYear(),today().getMonth(),1):new Date(mo.getFullYear(),mo.getMonth()+d,1);render();return;
     case 'agent':UI.agent=id;UI.chatId=null;render();return;
     case 'copyprompt':copy(agentPrompt(agentById(UI.agent),UI.chatProduct));return;
@@ -1554,6 +1742,7 @@ document.addEventListener('input',function(ev){
   var el=ev.target;
   if(el.id==='q'){UI.search=el.value;var box=el.parentNode.querySelector('.results');var html=searchResults();if(box)box.remove();if(html)el.insertAdjacentHTML('afterend',html);return;}
   if(el.id==='msg'){UI.draft=el.value;return;}
+  if(el.tagName==='TEXTAREA'&&el.dataset.date&&el.closest('.modal')){planPreview();return;}
   if(el.id==='actaq'){UI.actaQ=el.value;render();return;}
   if(el.id==='actaTxt'){var st2=document.getElementById('actaState');if(st2)st2.textContent='Guardando…';clearTimeout(actaTimer);var aid=el.dataset.id,av=el.value;
     actaTimer=setTimeout(function(){if(!byId('actas',aid))return;Promise.resolve(store.update('actas',aid,{contenido:av})).then(function(){var s3=document.getElementById('actaState');if(s3)s3.innerHTML=ic('tick',14)+'Guardado';});},700);return;}

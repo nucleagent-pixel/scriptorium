@@ -2,6 +2,7 @@ import type { Env } from "./env";
 import { db } from "./supabase";
 import { loadRoas, type RoasPayload } from "./roas";
 import { syncProducts } from "./sync";
+import { addDays, localNow, occursOn, toMin } from "./reminders";
 
 // Conector MCP de Scriptorium para Claude (conector personalizado).
 // URL: https://<tu-worker>/mcp/<MCP_KEY>  (o /mcp con cabecera Authorization: Bearer <MCP_KEY>)
@@ -81,6 +82,7 @@ export const TOOLS = [
         producto: productoProp,
         prioridad: { type: "string", enum: ["Alta", "Media", "Baja"], default: "Media" },
         vence: { type: "string", description: "Fecha límite YYYY-MM-DD" },
+        hora: { type: "string", description: "Hora HH:MM (opcional). Con hora, al responsable le llega un aviso por WhatsApp antes" },
         detalle: { type: "string" },
       },
       required: ["titulo"],
@@ -157,6 +159,11 @@ export const TOOLS = [
     name: "sincronizar_productos",
     description: "Trae las ofertas del NUCLEA Dashboard como productos de Scriptorium, uno por oferta y país (cada uno con su ROAS): crea los que faltan, enlaza productos con el mismo nombre y archiva los de ofertas archivadas. También corre sola cada hora.",
     inputSchema: { type: "object", properties: {} },
+  },
+  {
+    name: "ver_semana",
+    description: "Lo planeado en el Calendario para una semana (lunes a domingo): reuniones, fechas importantes, tareas con fecha, metas que cierran y post-its de cada día. Úsalo para ayudar a planear la semana el domingo o revisar un día.",
+    inputSchema: { type: "object", properties: { desde: { type: "string", description: "Cualquier día de la semana, YYYY-MM-DD (por defecto, hoy)" } } },
   },
   {
     name: "ver_equipo",
@@ -336,11 +343,13 @@ export async function callTool(env: Env, name: string, args: Json): Promise<unkn
       if (!titulo) throw new ToolError("Falta el título");
       const vence = str(args.vence);
       if (vence && !DATE.test(vence)) throw new ToolError("vence debe ser YYYY-MM-DD");
+      const hora = str(args.hora);
+      if (hora && toMin(hora) == null) throw new ToolError("hora debe ser HH:MM");
       const prioridad = ["Alta", "Media", "Baja"].includes(str(args.prioridad)) ? str(args.prioridad) : "Media";
       let product = "";
       if (str(args.producto)) product = findProduct(await items(env, "products"), str(args.producto)).id;
       const id = await insert(env, "tasks", {
-        title: titulo, who: str(args.persona, 60), priority: prioridad, due: vence, product, stage: "",
+        title: titulo, who: str(args.persona, 60), priority: prioridad, due: vence, time: hora ? hora.padStart(5, "0") : "", product, stage: "",
         notes: str(args.detalle, 4000), status: "Pendiente", comments: [], links: [], createdAt: new Date().toISOString(),
       });
       return { ok: true, id };
@@ -437,6 +446,27 @@ export async function callTool(env: Env, name: string, args: Json): Promise<unkn
 
     case "sincronizar_productos": {
       try { return await syncProducts(env); } catch (e) { throw new ToolError(e instanceof Error ? e.message : "No se pudo sincronizar"); }
+    }
+
+    case "ver_semana": {
+      const desde = str(args.desde) || localNow(new Date()).date;
+      if (!DATE.test(desde)) throw new ToolError("desde debe ser YYYY-MM-DD");
+      const dow = new Date(`${desde}T12:00:00Z`).getUTCDay();
+      const lunes = addDays(desde, -((dow + 6) % 7));
+      const [tasks, events, notes, products] = await Promise.all([items(env, "tasks"), items(env, "events"), items(env, "notes"), items(env, "products")]);
+      const pname = new Map(products.map((p) => [p.id, `${String(p.data.name ?? "")}${p.data.country ? " " + String(p.data.country) : ""}`]));
+      const DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+      const dias = DIAS.map((nombre, i) => {
+        const fecha = addDays(lunes, i);
+        return {
+          dia: nombre, fecha,
+          agenda: events.filter((e) => occursOn({ ...e.data, id: e.id }, fecha)).map((e) => ({ tipo: e.data.kind === "reunion" ? "reunión" : "fecha importante", titulo: e.data.title, hora: e.data.time || null, invitados: e.data.guests ?? [] })),
+          tareas: tasks.filter((t) => t.data.due === fecha && t.data.status !== "Descartada").map((t) => ({ id: t.id, titulo: t.data.title, hora: t.data.time || null, persona: t.data.who || null, estado: t.data.status, producto: pname.get(String(t.data.product)) || null })),
+          metas_que_cierran: notes.filter((n) => n.data.kind === "goal" && n.data.fin === fecha).map((n) => n.data.titulo),
+          post_its: notes.filter((n) => !n.data.kind && n.data.date === fecha).map((n) => n.data.text),
+        };
+      });
+      return { semana: `${lunes} a ${addDays(lunes, 6)}`, dias };
     }
 
     case "ver_equipo": {
