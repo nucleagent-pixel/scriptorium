@@ -16,10 +16,15 @@ run_worker_first = ["/api/*", "/mcp", "/mcp/*"]
 [vars]
 # El semáforo de ROAS cuenta desde esta fecha (ventana de 3 días que no empieza antes).
 ROAS_START = "2026-11-11"
+# Recordatorios por WhatsApp: hora local y enlace que va en los mensajes.
+WA_TZ = "America/Bogota"
+WA_LANG = "es"
+APP_URL = "https://scriptorium.nucleagentes.workers.dev"
 
-# Los secretos (SUPABASE_*, DASH_SUPABASE_*, MCP_KEY) se cargan en el panel de
+# Los secretos (SUPABASE_*, DASH_SUPABASE_*, MCP_KEY, WA_TOKEN, WA_PHONE_ID, WA_TEMPLATE) se cargan en el panel de
 # Cloudflare (Settings → Variables and Secrets).
 
 # Cada hora: ofertas nuevas del Dashboard → productos de Scriptorium.
+# Cada 5 minutos: recordatorios por WhatsApp (src/whatsapp.ts).
 [triggers]
-crons = ["15 * * * *"]
+crons = ["15 * * * *", "*/5 * * * *"]

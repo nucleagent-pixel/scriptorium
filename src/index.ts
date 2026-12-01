@@ -3,6 +3,7 @@ import { approved, currentMember } from "./auth";
 import { cachedRoas, cachedTotals, validRange } from "./roas";
 import { handleMcp } from "./mcp";
 import { syncProducts } from "./sync";
+import { runReminders, saveWaSettings, sendTest, waSettings } from "./whatsapp";
 
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 
@@ -52,13 +53,30 @@ export default {
         return json({ url: ok ? `${url.origin}/mcp/${encodeURIComponent(env.MCP_KEY as string)}` : null });
       }
 
+      // Avisos por WhatsApp: mi número, qué avisos quiero y (admin) los horarios del equipo.
+      if (path === "/api/whatsapp" && req.method === "GET") return json(await waSettings(env, me));
+      if (path === "/api/whatsapp" && req.method === "POST") {
+        let body: Record<string, unknown> = {};
+        try { body = (await req.json()) as Record<string, unknown>; } catch { return json({ error: "JSON inválido" }, 400); }
+        const r = await saveWaSettings(env, me, body);
+        return r.ok ? json(await waSettings(env, me)) : json({ error: r.error }, 400);
+      }
+      if (path === "/api/whatsapp/test" && req.method === "POST") {
+        const r = await sendTest(env, me);
+        return r.ok ? json({ ok: true }) : json({ error: r.error }, 400);
+      }
+
       return json({ error: "Ruta no encontrada" }, 404);
     }
     return env.ASSETS.fetch(req);
   },
 
-  // Cada hora: las ofertas nuevas del Dashboard aparecen como productos.
-  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+  // Cada 5 minutos: recordatorios por WhatsApp. Cada hora: las ofertas nuevas del Dashboard aparecen como productos.
+  async scheduled(c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    if (c.cron === "*/5 * * * *") {
+      ctx.waitUntil(runReminders(env, new Date(c.scheduledTime)).then((r) => { if (r.sent || r.failed) console.log("WhatsApp", JSON.stringify(r)); }).catch((e) => console.error("WhatsApp", e instanceof Error ? e.message : e)));
+      return;
+    }
     ctx.waitUntil(syncProducts(env).then((r) => console.log("Sync productos", JSON.stringify(r))).catch((e) => console.error("Sync productos", e instanceof Error ? e.message : e)));
   },
 } satisfies ExportedHandler<Env>;
